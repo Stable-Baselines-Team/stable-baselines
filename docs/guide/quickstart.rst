@@ -4,44 +4,70 @@
 Getting Started
 ===============
 
-Most of the library tries to follow a sklearn-like syntax for the Reinforcement Learning algorithms.
+Stable-Baselines3 follows a scikit-learn–like interface for Reinforcement Learning algorithms.
+Models are created, trained using `.learn()`, and used for prediction via `.predict()`.
 
-Here is a quick example of how to train and run PPO2 on a cartpole environment:
+Quick Example: Train PPO on CartPole
+=====================================
 
-.. code-block:: python
+Before running the example, install the required dependencies:
 
-  import gym
+.. code-block:: bash
 
-  from stable_baselines.common.policies import MlpPolicy
-  from stable_baselines.common.vec_env import DummyVecEnv
-  from stable_baselines import PPO2
+   pip install stable-baselines3[extra]
+   pip install gymnasium[box2d]
 
-  env = gym.make('CartPole-v1')
-  # Optional: PPO2 requires a vectorized environment to run
-  # the env is now wrapped automatically when passing it to the constructor
-  # env = DummyVecEnv([lambda: env])
-
-  model = PPO2(MlpPolicy, env, verbose=1)
-  model.learn(total_timesteps=10000)
-
-  obs = env.reset()
-  for i in range(1000):
-      action, _states = model.predict(obs)
-      obs, rewards, dones, info = env.step(action)
-      env.render()
-
-
-Or just train a model with a one liner if
-`the environment is registered in Gym <https://github.com/openai/gym/wiki/Environments>`_ and if
-`the policy is registered <custom_policy.html>`_:
+Basic Training Example
+----------------------
 
 .. code-block:: python
 
-    from stable_baselines import PPO2
+   from stable_baselines3.common.vec_env import DummyVecEnv
+   from stable_baselines3 import PPO
+   import gymnasium as gym
 
-    model = PPO2('MlpPolicy', 'CartPole-v1').learn(10000)
+   # Create a vectorized environment
+   env = DummyVecEnv([lambda: gym.make("CartPole-v1")])
 
+   # Create the model
+   model = PPO("MlpPolicy", env, verbose=1)
+
+   # Train the model
+   model.learn(total_timesteps=10000)
+
+   # Test the trained model
+   obs = env.reset()
+   for _ in range(1000):
+       action, _ = model.predict(obs, deterministic=True)
+       obs, reward, done, info = env.step(action)
+       env.render()
+
+Explanation
+-----------
+
+- ``DummyVecEnv`` wraps the environment into a vectorized format required by Stable-Baselines3.
+- ``"MlpPolicy"`` specifies a Multi-Layer Perceptron policy (default for non-image tasks).
+- ``learn(total_timesteps=10000)`` trains the agent.
+- ``predict()`` selects actions from the trained model.
+- ``deterministic=True`` ensures consistent evaluation behavior.
+
+One-Liner Training
+==================
+
+If the environment is registered in Gymnasium and the default policy is appropriate,
+a model can be trained in a single line:
+
+.. code-block:: python
+
+   from stable_baselines3 import PPO
+
+   model = PPO("MlpPolicy", "CartPole-v1").learn(10000)
+
+This automatically:
+- Creates the environment
+- Wraps it properly
+- Trains the model
 
 .. figure:: https://cdn-images-1.medium.com/max/960/1*R_VMmdgKAY0EDhEjHVelzw.gif
 
-  Define and train a RL agent in one line of code!
+   Define and train a Reinforcement Learning agent in one line of code!
